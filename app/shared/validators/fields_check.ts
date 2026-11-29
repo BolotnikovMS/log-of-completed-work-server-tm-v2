@@ -33,3 +33,12 @@ export const email = vine
   .use(uniqueRule({ table: 'users', column: 'email', caseInsensitive: true }))
 export const booleanCheck = vine.boolean({ strict: true })
 export const ipOptional = vine.string().ipAddress(4).optional().nullable()
+
+export const idList = () =>
+  vine.array(vine.number().positive().withoutDecimals())
+    .parse((value) => {
+      if (typeof value === 'string') return value.split(',').map((v) => v.trim())
+
+      return Array.isArray(value) ? value : []
+    })
+    .optional()
