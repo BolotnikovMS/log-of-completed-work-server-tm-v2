@@ -1,6 +1,6 @@
 import ChannelType from '#channel_type/models/channel_type'
 import type { CreateChannelType, UpdateChannelType } from '#channel_type/types/channel_type'
-import type { BaseQueryParams } from '#shared/interfaces/index'
+import type { BaseQueryParams } from '#shared/types/index'
 import type { ModelPaginatorContract } from '@adonisjs/lucid/types/model'
 
 export default class ChannelTypeService {

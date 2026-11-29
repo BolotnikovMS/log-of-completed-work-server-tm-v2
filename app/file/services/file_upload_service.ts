@@ -39,8 +39,10 @@ export default class FilesServices {
 
   static async getFiles(filters?: QueryParamsFile): Promise<ModelPaginatorContract<File>> {
     const files = await File.query()
-      .if(filters?.substationId, (query) => query.where('substationId', '=', filters?.substationId!))
-      .if(filters?.typeFile, (query) => query.where('type_file', '=', filters?.typeFile!))
+      .apply((scopes) => {
+        if (filters?.substationId) scopes.bySubstation(filters.substationId)
+        if (filters?.typeFile) scopes.byTypeFile(filters.typeFile)
+      })
       .preload('author', query => {
         query.select('id', 'surname', 'name', 'patronymic')
       })

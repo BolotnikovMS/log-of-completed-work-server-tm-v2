@@ -6,10 +6,12 @@ export default class ChannelService {
   static async getChannels(filters: QueryParamsChannel): Promise<ModelPaginatorContract<Channel>> {
     const { sort = 'substationId', order = 'asc', page, limit, substation, channelType, channelCategory } = filters
     const channels = await Channel.query()
+      .apply((scopes) => {
+        if (substation) scopes.bySubstation(substation)
+        if (channelType) scopes.byChannelType(channelType)
+        if (channelCategory) scopes.byChannelCategory(channelCategory)
+      })
       .if(sort && order, (query) => query.orderBy(sort, order))
-      .if(substation, (query) => query.where('substationId', '=', substation!))
-      .if(channelType, (query) => query.where('channelTypeId', '=', channelType!))
-      .if(channelCategory, (query) => query.where('channelCategoryId', '=', channelCategory!))
       .preload('substation', (query) => {
         query.preload('voltage_class')
         query.preload('object_type')

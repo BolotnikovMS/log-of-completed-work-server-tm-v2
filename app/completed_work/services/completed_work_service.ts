@@ -20,14 +20,16 @@ export default class CompletedWorkService {
     } = filters
     const typeWorkIds = normalizeToNumberArray(typeWork)
     const works = await CompletedWork.query()
+      .apply((scopes) => {
+        if (executor) scopes.byExecutor(executor)
+        if (substation) scopes.bySubstation(substation)
+        if (typeWorkIds) scopes.byTypeWorkIds(typeWorkIds)
+        if (inControl) scopes.byControl(inControl)
+      })
       .if(dateStart && dateEnd, query =>
         query.whereBetween('dateCompletion', [dateStart!, dateEnd!])
       )
-      .if(executor, query => query.where('workProducerId', '=', executor!))
-      .if(substation, query => query.where('substationId', '=', substation!))
       .if(sort && order, query => query.orderBy(sort, OrderByEnums[order]))
-      .if(typeWorkIds?.length, query => query.whereIn('typeWorkId', typeWorkIds!))
-      .if(inControl, query => query.where('inControl', Boolean(inControl)))
       .preload('substation', query => {
         query.preload('voltage_class')
         query.preload('object_type')

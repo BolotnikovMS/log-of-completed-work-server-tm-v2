@@ -12,10 +12,6 @@ export default class DefectService {
     }
 
     if (!date.isValid) {
-      date = DateTime.fromFormat(dateString, 'dd.MM.yyyy HH:mm:ss', { zone: 'utc' })
-    }
-
-    if (!date.isValid) {
       throw new Error(`Некорректный формат даты: ${dateString}`)
     }
 
@@ -27,28 +23,15 @@ export default class DefectService {
   }
 
   static async getDefects(filters: QueryParamsDefect): Promise<ModelPaginatorContract<Defect>> {
-    const { limit, page, substation, status, category } = filters
+    const { limit, page, substation, status, category, sort = 'status', order = 'desc' } = filters
     const defects = await Defect.query()
-      .orderBy('status', 'desc')
-      .if(substation, (query) => query.where('substationId', '=', substation!))
-      .if(status, (query) => query.where('status', '=', status!))
-      .if(category, (query) => query.where('category', '=', category!))
-      .preload('substation', (query) => {
-        query
-          .select('voltageClassesId', 'objectTypeId', 'name', 'createdAt')
-          .preload('object_type', (query) => {
-            query.select('shortName')
-          })
-          .preload('voltage_class', (query) => {
-            query.select('name')
-          })
+      .apply((scopes) => {
+        scopes.withDetails()
+        if (substation) scopes.bySubstation(substation)
+        if (status) scopes.byStatus(status)
+        if (category) scopes.byCategory(category)
       })
-      .preload('author', (query) => {
-        query.select('surname', 'name', 'patronymic')
-      })
-      .preload('authorResolved', (query) => {
-        query.select('surname', 'name', 'patronymic')
-      })
+      .orderBy(sort, order)
       .paginate(page!, limit)
 
     return defects
@@ -84,8 +67,7 @@ export default class DefectService {
   }
 
   static async createDefect(data: CreateDefect): Promise<Defect> {
-    const title = data.description.slice(0, 30).trim()
-    const defect = await Defect.create({ ...data, title: title })
+    const defect = await Defect.create(data)
 
     return defect
   }

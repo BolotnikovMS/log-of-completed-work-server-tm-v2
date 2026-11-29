@@ -5,7 +5,9 @@ export default class ChannelingEquipmentService {
   static async getChannelingEquipments(filters: QueryParamsChannelEquip) {
     const { page, limit, channelType } = filters
     const channelingEquipments = await ChannelingEquipment.query()
-      .if(channelType, (query) => query.where('channelTypeId', '=', channelType!))
+      .withScopes((scopes) => {
+        if (channelType) scopes.byChannelType(channelType)
+      })
       .preload('channel_type')
       .paginate(page!, limit)
 
