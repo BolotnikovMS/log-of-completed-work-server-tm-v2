@@ -2,9 +2,12 @@ import { Channel } from '#channel/index'
 import { ChannelType } from '#channel_type/index'
 import { replacementEscapeSymbols } from '#shared/helpers/index'
 import { User } from '#user/index'
-import { BaseModel, belongsTo, column, hasMany } from '@adonisjs/lucid/orm'
+import { BaseModel, belongsTo, column, hasMany, scope } from '@adonisjs/lucid/orm'
+import type { ModelQueryBuilderContract } from '@adonisjs/lucid/types/model'
 import type { BelongsTo, HasMany } from '@adonisjs/lucid/types/relations'
 import { DateTime } from 'luxon'
+
+type ChannelingEquipmentQuery = ModelQueryBuilderContract<typeof ChannelingEquipment>
 
 export default class ChannelingEquipment extends BaseModel {
   @column({ isPrimary: true })
@@ -35,4 +38,10 @@ export default class ChannelingEquipment extends BaseModel {
 
   @hasMany(() => Channel)
   declare channels: HasMany<typeof Channel>
+
+  static byChannelType = scope((queryScope, channelTypeId: number) => {
+    const query = queryScope as ChannelingEquipmentQuery
+
+    query.where('channelTypeId', '=', channelTypeId)
+  })
 }

@@ -1,8 +1,11 @@
 import { replacementEscapeSymbols } from '#shared/helpers/index'
 import { Substation } from '#substation/index'
-import { BaseModel, column, hasMany } from '@adonisjs/lucid/orm'
+import { BaseModel, column, hasMany, scope } from '@adonisjs/lucid/orm'
+import type { ModelQueryBuilderContract } from '@adonisjs/lucid/types/model'
 import type { HasMany } from '@adonisjs/lucid/types/relations'
 import { DateTime } from 'luxon'
+
+type DistrictQuery = ModelQueryBuilderContract<typeof District>
 
 export default class District extends BaseModel {
   @column({ isPrimary: true })
@@ -29,4 +32,11 @@ export default class District extends BaseModel {
 
   @hasMany(() => Substation)
   declare substations: HasMany<typeof Substation>
+
+  static search = scope((queryScope, term: string) => {
+    const query = queryScope as DistrictQuery
+    const normalized = term.trim().toLowerCase().replaceAll('%', '\\%').replaceAll('_', '\\_')
+
+    query.whereLike('name', `%${normalized}%`)
+  })
 }

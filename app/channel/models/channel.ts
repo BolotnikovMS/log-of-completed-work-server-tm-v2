@@ -4,9 +4,12 @@ import ChannelingEquipment from '#channeling_equipment/models/channeling_equipme
 import GsmOperator from '#gsm_operator/models/gsm_operator'
 import { replacementEscapeSymbols } from '#shared/helpers/replacement_escape_symbols'
 import Substation from '#substation/models/substation'
-import { BaseModel, belongsTo, column } from '@adonisjs/lucid/orm'
+import { BaseModel, belongsTo, column, scope } from '@adonisjs/lucid/orm'
+import type { ModelQueryBuilderContract } from '@adonisjs/lucid/types/model'
 import type { BelongsTo } from '@adonisjs/lucid/types/relations'
 import { DateTime } from 'luxon'
+
+type ChannelQuery = ModelQueryBuilderContract<typeof Channel>
 
 export default class Channel extends BaseModel {
   @column({ isPrimary: true })
@@ -64,4 +67,22 @@ export default class Channel extends BaseModel {
     foreignKey: 'gsmId'
   })
   declare gsm_operator: BelongsTo<typeof GsmOperator>
+
+  static bySubstation = scope((queryScope, substationId: number) => {
+    const query = queryScope as ChannelQuery
+
+    query.where('substationId', '=', substationId)
+  })
+
+  static byChannelType = scope((queryScope, channelTypeId: number) => {
+    const query = queryScope as ChannelQuery
+
+    query.where('channelTypeId', '=', channelTypeId)
+  })
+
+  static byChannelCategory = scope((queryScope, channelCategoryId: number) => {
+    const query = queryScope as ChannelQuery
+
+    query.where('channelCategoryId', '=', channelCategoryId)
+  })
 }

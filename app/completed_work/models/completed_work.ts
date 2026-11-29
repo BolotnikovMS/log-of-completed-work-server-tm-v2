@@ -2,9 +2,12 @@ import { replacementEscapeSymbols } from '#shared/helpers/index'
 import { Substation } from '#substation/index'
 import { TypeWork } from '#type_work/index'
 import { User } from '#user/index'
-import { BaseModel, belongsTo, column } from '@adonisjs/lucid/orm'
+import { BaseModel, belongsTo, column, scope } from '@adonisjs/lucid/orm'
+import type { ModelQueryBuilderContract } from '@adonisjs/lucid/types/model'
 import type { BelongsTo } from '@adonisjs/lucid/types/relations'
 import { DateTime } from 'luxon'
+
+type CompletedWorkQuery = ModelQueryBuilderContract<typeof CompletedWork>
 
 export default class CompletedWork extends BaseModel {
   @column({ isPrimary: true })
@@ -72,4 +75,28 @@ export default class CompletedWork extends BaseModel {
     foreignKey: 'typeWorkId'
   })
   declare type_work: BelongsTo<typeof TypeWork>
+
+  static byExecutor = scope((queryScope, workProducerId: number) => {
+    const query = queryScope as CompletedWorkQuery
+
+    query.where('workProducerId', '=', workProducerId)
+  })
+
+  static bySubstation = scope((queryScope, substationId: number) => {
+    const query = queryScope as CompletedWorkQuery
+
+    query.where('substationId', '=', substationId)
+  })
+
+  static byTypeWorkIds = scope((queryScope, typeWorkIds: number[]) => {
+    const query = queryScope as CompletedWorkQuery
+
+    query.whereIn('typeWorkId', typeWorkIds)
+  })
+
+  static byControl = scope((queryScope, inControl: boolean) => {
+    const query = queryScope as CompletedWorkQuery
+
+    query.where('inControl', inControl)
+  })
 }

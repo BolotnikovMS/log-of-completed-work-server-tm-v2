@@ -1,12 +1,20 @@
 import type { DefectCategory, DefectStatus } from '#defect/types/defect_category'
-import { replacementEscapeSymbols } from '#shared/helpers/index'
+import { makeTitle, replacementEscapeSymbols } from '#shared/helpers/index'
 import { Substation } from '#substation/index'
 import { User } from '#user/index'
-import { BaseModel, belongsTo, column } from '@adonisjs/lucid/orm'
+import { BaseModel, beforeSave, belongsTo, column, scope } from '@adonisjs/lucid/orm'
+import type { ModelQueryBuilderContract } from '@adonisjs/lucid/types/model'
 import type { BelongsTo } from '@adonisjs/lucid/types/relations'
 import { DateTime } from 'luxon'
 
+type DefectQuery = ModelQueryBuilderContract<typeof Defect>
+
 export default class Defect extends BaseModel {
+  @beforeSave()
+  static syncTitle(defect: Defect) {
+    if (defect.description) defect.title = makeTitle(defect.description)
+  }
+
   @column({ isPrimary: true })
   declare id: number
 
@@ -63,4 +71,38 @@ export default class Defect extends BaseModel {
     localKey: 'id'
   })
   declare authorResolved: BelongsTo<typeof User>
+
+  static withDetails = scope((query: DefectQuery) => {
+    query
+      .preload('substation', (q) => {
+        q
+          .select('voltageClassesId', 'name', 'objectTypeId')
+          .preload('voltage_class', (q) => {
+            q.select('name')
+          })
+          .preload('object_type', (q) => {
+            q.select('shortName')
+          })
+      })
+      .preload('author', (q) => q.select('id', 'name', 'surname', 'patronymic'))
+      .preload('authorResolved', (q) => q.select('id', 'name', 'surname', 'patronymic'))
+  })
+
+  static bySubstation = scope((queryScope, substationId: number) => {
+    const query = queryScope as DefectQuery
+
+    query.where('substationId', '=', substationId)
+  })
+
+  static byStatus = scope((queryScope, status: DefectStatus) => {
+    const query = queryScope as DefectQuery
+
+    query.where('status', '=', status)
+  })
+
+  static byCategory = scope((queryScope, category: string) => {
+    const query = queryScope as DefectQuery
+
+    query.where('category', '=', category)
+  })
 }
