@@ -1,6 +1,6 @@
 import GsmOperator from '#gsm_operator/models/gsm_operator'
 import type { CreateGsmOperator, UpdateGsmOperator } from '#gsm_operator/types/gsm_operator'
-import type { BaseQueryParams } from '#shared/interfaces/query_params'
+import type { BaseQueryParams } from '#shared/types/index'
 
 export default class GsmOperatorService {
   static async getGsmOperators(filters: BaseQueryParams): Promise<GsmOperator[]> {

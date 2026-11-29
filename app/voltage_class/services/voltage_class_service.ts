@@ -1,4 +1,4 @@
-import type { BaseQueryParams } from '#shared/interfaces/index'
+import type { BaseQueryParams } from '#shared/types/index'
 import VoltageClass from '#voltage_class/models/voltage_class'
 import type { CreateVoltageClass, UpdateVoltageClass } from '#voltage_class/types/voltage_class'
 

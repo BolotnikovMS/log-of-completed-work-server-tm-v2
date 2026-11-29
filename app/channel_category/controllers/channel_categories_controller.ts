@@ -4,7 +4,7 @@ import { createChannelCategoryValidator, updateChannelCategoryValidator } from '
 import ChannelCategoryPolicy from '#policies/channel_category_policy'
 import { accessErrorMessages } from '#shared/helpers/access_error_messages'
 import { type Params } from '#shared/interfaces/params'
-import type { BaseQueryParams } from '#shared/interfaces/query_params'
+import type { BaseQueryParams } from '#shared/types/index'
 import { baseQueryParamsValidator } from '#shared/validators/query_param'
 import type { HttpContext } from '@adonisjs/core/http'
 

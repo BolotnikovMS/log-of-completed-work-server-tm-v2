@@ -1,4 +1,4 @@
-import type { BaseQueryParams } from '#shared/interfaces/query_params'
+import type { BaseQueryParams } from '#shared/types/index'
 import TelemechanicsDevice from '#telemechanic_device/models/telemechanics_device'
 import type { CreateTelemechanicsDevice, UpdateTelemechanicsDevice } from '#telemechanic_device/types/telemechanics_device'
 import type { ModelPaginatorContract } from '@adonisjs/lucid/types/model'

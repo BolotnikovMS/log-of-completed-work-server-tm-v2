@@ -1,7 +1,7 @@
 import TypeWorkPolicy from '#policies/type_work_policy'
 import { accessErrorMessages } from '#shared/helpers/access_error_messages'
 import type { Params } from '#shared/interfaces/params'
-import type { BaseQueryParams } from '#shared/interfaces/query_params'
+import type { BaseQueryParams } from '#shared/types/index'
 import { baseQueryParamsValidator } from '#shared/validators/query_param'
 import { TypeWorkDto } from '#type_work/dtos/index'
 import TypeWorkService from '#type_work/services/type_work_service'

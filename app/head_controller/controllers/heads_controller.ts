@@ -3,7 +3,8 @@ import { HeadControllersService } from '#head_controller/services/head_controlle
 import { createHeadControllerValidator, updateHeadControllerValidator } from '#head_controller/validators/index'
 import HeadControllerPolicy from '#policies/head_controller_policy'
 import { accessErrorMessages } from '#shared/helpers/access_error_messages'
-import type { BaseQueryParams, Params } from '#shared/interfaces/index'
+import type { Params } from '#shared/interfaces/index'
+import type { BaseQueryParams } from '#shared/types/index'
 import { baseQueryParamsValidator } from '#shared/validators/query_param'
 import type { HttpContext } from '@adonisjs/core/http'
 

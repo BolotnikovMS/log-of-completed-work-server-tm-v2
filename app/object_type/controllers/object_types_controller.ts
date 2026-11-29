@@ -4,7 +4,8 @@ import { createObjectTypeValidator } from '#object_type/validators/create_object
 import { updateObjectTypeValidator } from '#object_type/validators/update_object_type'
 import ObjectTypePolicy from '#policies/object_type_policy'
 import { accessErrorMessages } from '#shared/helpers/access_error_messages'
-import type { BaseQueryParams, Params } from '#shared/interfaces/index'
+import type { Params } from '#shared/interfaces/index'
+import type { BaseQueryParams } from '#shared/types/index'
 import { baseQueryParamsValidator } from '#shared/validators/query_param'
 import type { HttpContext } from '@adonisjs/core/http'
 

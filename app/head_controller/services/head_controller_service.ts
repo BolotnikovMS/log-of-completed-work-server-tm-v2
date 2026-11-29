@@ -1,6 +1,6 @@
 import HeadController from '#head_controller/models/head_controller'
 import type { CreateHeadController, UpdateHeadController } from '#head_controller/types/head_controller'
-import type { BaseQueryParams } from '#shared/interfaces/query_params'
+import type { BaseQueryParams } from '#shared/types/index'
 
 export class HeadControllersService {
   static async getHeadControllers(filters: BaseQueryParams) {

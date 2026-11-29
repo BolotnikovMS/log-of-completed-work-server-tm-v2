@@ -1,6 +1,6 @@
 import ChannelCategory from '#channel_category/models/channel_category'
 import type { CreateChannelCategory, UpdateChannelCategory } from '#channel_category/types/channel_category'
-import type { BaseQueryParams } from '#shared/interfaces/index'
+import type { BaseQueryParams } from '#shared/types/index'
 import type { ModelPaginatorContract } from '@adonisjs/lucid/types/model'
 
 export default class ChannelCategoryService {

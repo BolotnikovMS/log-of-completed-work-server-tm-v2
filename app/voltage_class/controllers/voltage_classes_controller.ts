@@ -1,7 +1,7 @@
 import VoltageClassPolicy from '#policies/voltage_class_policy'
 import { accessErrorMessages } from '#shared/helpers/access_error_messages'
 import type { Params } from '#shared/interfaces/params'
-import type { BaseQueryParams } from '#shared/interfaces/query_params'
+import type { BaseQueryParams } from '#shared/types/index'
 import { baseQueryParamsValidator } from '#shared/validators/index'
 import VoltageClassDto from '#voltage_class/dtos/voltage_class'
 import VoltageClassService from '#voltage_class/services/voltage_class_service'
