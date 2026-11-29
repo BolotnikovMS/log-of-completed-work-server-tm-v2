@@ -6,7 +6,7 @@ import vine from '@vinejs/vine'
 const defectQueryParamsSchema = {
   ...baseQueryParamsSchema,
   substation: noStrictNumberCheck.optional(),
-  status: vine.string().in([DefectStatus.open, DefectStatus.close]).optional(),
+  status: vine.enum(DefectStatus).optional(),
   category: vine.string().in([DefectCategory.defect, DefectCategory.remark, DefectCategory.other]).optional()
 }
 
