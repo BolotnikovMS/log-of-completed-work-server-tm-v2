@@ -4,6 +4,7 @@ import vine from '@vinejs/vine'
 
 const channelQueryParamsSchema = {
   ...baseQueryParamsSchema,
+  sort: vine.enum(['substationId', 'channelCategoryId', 'channelTypeId', 'channelEquipmentId', 'gsmId', 'createdAt']).optional(),
   substation: noStrictNumberCheck.optional(),
   channelType: noStrictNumberCheck.optional(),
   channelCategory: noStrictNumberCheck.optional(),
