@@ -1,8 +1,11 @@
 import type { LogAction } from '#log/types/index'
 import { User } from '#user/index'
-import { BaseModel, belongsTo, column } from '@adonisjs/lucid/orm'
+import { BaseModel, belongsTo, column, scope } from '@adonisjs/lucid/orm'
+import type { ModelQueryBuilderContract } from '@adonisjs/lucid/types/model'
 import type { BelongsTo } from '@adonisjs/lucid/types/relations'
 import { DateTime } from 'luxon'
+
+type LogQuery = ModelQueryBuilderContract<typeof Log>
 
 export default class Log extends BaseModel {
   @column({ isPrimary: true })
@@ -49,4 +52,10 @@ export default class Log extends BaseModel {
 
   @belongsTo(() => User)
   declare user: BelongsTo<typeof User>
+
+  static byAction = scope((queryScope, action: string) => {
+    const query = queryScope as LogQuery
+
+    query.where('action', '=', action)
+  })
 }

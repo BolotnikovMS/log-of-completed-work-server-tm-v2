@@ -6,9 +6,12 @@ import { ObjectType } from '#object_type/index'
 import { replacementEscapeSymbols } from '#shared/helpers/index'
 import { TelemechanicsDevice } from '#telemechanic_device/index'
 import { VoltageClass } from '#voltage_class/index'
-import { BaseModel, belongsTo, column, computed, hasMany } from '@adonisjs/lucid/orm'
+import { BaseModel, belongsTo, column, computed, hasMany, scope } from '@adonisjs/lucid/orm'
+import type { ModelQueryBuilderContract } from '@adonisjs/lucid/types/model'
 import type { BelongsTo, HasMany } from '@adonisjs/lucid/types/relations'
 import { DateTime } from 'luxon'
+
+type SubstationQuery = ModelQueryBuilderContract<typeof Substation>
 
 export default class Substation extends BaseModel {
   @column({ isPrimary: true })
@@ -98,4 +101,22 @@ export default class Substation extends BaseModel {
 
   @belongsTo(() => ObjectType)
   declare object_type: BelongsTo<typeof ObjectType>
+
+  static byDistrict = scope((queryScope, districtId: number) => {
+    const query = queryScope as SubstationQuery
+
+    query.where('district_id', '=', districtId)
+  })
+
+  static search = scope((queryScope, search: string) => {
+    const query = queryScope as SubstationQuery
+
+    query.whereLike('nameSearch', `%${search}%`)
+  })
+
+  static byObjectType = scope((queryScope, objectTypeId: number) => {
+    const query = queryScope as SubstationQuery
+
+    query.where('object_type_id', '=', objectTypeId)
+  })
 }

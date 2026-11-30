@@ -3,9 +3,12 @@ import { withAuthFinder } from '@adonisjs/auth'
 import { DbAccessTokensProvider } from '@adonisjs/auth/access_tokens'
 import { compose } from '@adonisjs/core/helpers'
 import hash from '@adonisjs/core/services/hash'
-import { BaseModel, belongsTo, column, computed } from '@adonisjs/lucid/orm'
+import { BaseModel, belongsTo, column, computed, scope } from '@adonisjs/lucid/orm'
+import type { ModelQueryBuilderContract } from '@adonisjs/lucid/types/model'
 import type { BelongsTo } from '@adonisjs/lucid/types/relations'
 import { DateTime } from 'luxon'
+
+type UserQuery = ModelQueryBuilderContract<typeof User>
 
 const AuthFinder = withAuthFinder(() => hash.use('scrypt'), {
   uids: ['email'],
@@ -73,4 +76,15 @@ export default class User extends compose(BaseModel, AuthFinder) {
 
   @belongsTo(() => Role)
   declare role: BelongsTo<typeof Role>
+
+  static byActive = scope((queryScope: UserQuery) => {
+    queryScope.where('active', '=', 1)
+  })
+
+  static cleanUser = scope((queryScope: UserQuery) => {
+    queryScope.where((queryWhere) => {
+      queryWhere.where('active', '=', 1)
+      queryWhere.where('id', '!=', 1)
+    })
+  })
 }
