@@ -8,16 +8,16 @@ export default class SubstationService {
     filters?: QueryParamsSubstation,
     districtId?: number,
   ): Promise<ModelPaginatorContract<Substation>> {
-    // const { sort = 'name', order = 'asc', page, limit, search, district, channelType, channelCategory, objectType, typeKp, headController } = filters
     const districtValue = districtId || filters?.district
     const typeKpIds = normalizeToNumberArray(filters?.typeKp)
     const headControllerIds = normalizeToNumberArray(filters?.headController)
 
     const substations = await Substation.query()
-      .if(filters?.sort && filters?.order, (query) => query.orderBy(filters?.sort!, filters?.order!))
-      .if(districtValue, (query) => query.where('district_id', '=', districtValue!))
-      .if(filters?.search, (query) => query.whereLike('nameSearch', `%${filters?.search}%`))
-      .if(filters?.objectType, (query) => query.where('object_type_id', '=', filters?.objectType!))
+      .apply((scopes) => {
+        if (districtValue) scopes.byDistrict(districtValue)
+        if (filters?.search) scopes.search(filters.search)
+        if (filters?.objectType) scopes.byObjectType(filters.objectType)
+      })
       .if(filters?.channelType || filters?.channelCategory, (query) => {
         query.whereHas('channels', query => {
           if (filters?.channelType) query.where('channelTypeId', '=', filters?.channelType)
@@ -30,6 +30,7 @@ export default class SubstationService {
           if (headControllerIds?.length) query.whereIn('headControllerId', headControllerIds)
         })
       })
+      .if(filters?.sort && filters?.order, (query) => query.orderBy(filters?.sort!, filters?.order!))
       .preload('voltage_class', query => query.select('id', 'name'))
       .preload('district', query => query.select('id', 'name'))
       .preload('object_type', query => query.select('id', 'shortName'))
@@ -64,14 +65,22 @@ export default class SubstationService {
   static async getInfo(id: number): Promise<{ substation: Substation, numberCompletedWorks: number }> {
     const substation = await Substation.findOrFail(id)
 
-    await substation.load('district')
-    await substation.load('voltage_class')
+    await substation.load('district', (query) => query.select('id', 'name'))
+    await substation.load('voltage_class', (query) => query.select('id', 'name'))
     await substation.loadCount('works', (query) => query.count('*').as('numberCompletedWorks'))
-    await substation.load('channels', (query) => query.preload('channel_category').preload('channel_type').preload('channel_equipment').preload('gsm_operator').orderBy('channel_category_id', 'asc'))
-    await substation.load('object_type')
+    await substation.load('channels', (query) => query
+      .preload('channel_category')
+      .preload('channel_type')
+      .preload('channel_equipment')
+      .preload('gsm_operator')
+      .orderBy('channel_category_id', 'asc')
+    )
+    await substation.load('object_type', (query) =>
+      query.select('id', 'shortName'))
     await substation.load('telemechanics_device', (query) => {
-      query.preload('head_controller')
-      query.preload('type_kp')
+      query
+        .preload('type_kp', (query) => query.select('id', 'name'))
+        .preload('head_controller', (query) => query.select('id', 'name'))
     })
 
     return { substation, numberCompletedWorks: substation.$extras.numberCompletedWorks }

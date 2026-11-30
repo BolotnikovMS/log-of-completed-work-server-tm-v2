@@ -7,7 +7,9 @@ export class LogService {
   static async getLogs(filters: QueryParamsLog): Promise<ModelPaginatorContract<Log>> {
     const { page, limit, action } = filters
     const logs = await Log.query()
-      .if(action, query => query.where('action', '=', action!))
+      .withScopes((scopes) => {
+        if (action) scopes.byAction(action)
+      })
       .preload('user')
       .paginate(page!, limit)
 

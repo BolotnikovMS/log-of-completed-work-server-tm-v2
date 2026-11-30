@@ -3,15 +3,10 @@ import type { BlockUserAccount, ChangeUserPassword, ChangeUserRole, CreateUser, 
 
 export default class UserService {
   static async getUsers(filters?: QueryParamsUser) {
-    // const { active, cleanUser, page, limit } = filters
-    // console.log(Boolean(filters?.active))
     const users = await User.query()
-      .if(Boolean(filters?.active), (query) => query.where('active', '=', 1))
-      .if(Boolean(filters?.cleanUser), (query) => {
-        query.where((queryWhere) => {
-          queryWhere.where('active', '=', 1)
-          queryWhere.where('id', '!=', 1)
-        })
+      .withScopes((scopes) => {
+        if (Boolean(filters?.active)) scopes.byActive()
+        if (Boolean(filters?.cleanUser)) scopes.cleanUser()
       })
       .preload('role')
       .paginate(filters?.page!, filters?.limit)
