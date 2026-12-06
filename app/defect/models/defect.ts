@@ -74,18 +74,9 @@ export default class Defect extends BaseModel {
 
   static withDetails = scope((query: DefectQuery) => {
     query
-      .preload('substation', (q) => {
-        q
-          .select('voltageClassesId', 'name', 'objectTypeId')
-          .preload('voltage_class', (q) => {
-            q.select('name')
-          })
-          .preload('object_type', (q) => {
-            q.select('shortName')
-          })
-      })
-      .preload('author', (q) => q.select('id', 'name', 'surname', 'patronymic'))
-      .preload('authorResolved', (q) => q.select('id', 'name', 'surname', 'patronymic'))
+      .preload('substation', (q) => q.apply((scopes) => scopes.withClassifiersShort()))
+      .preload('author', (q) => q.apply((scopes) => scopes.withShortInfo()))
+      .preload('authorResolved', (q) => q.apply((scopes) => scopes.withShortInfo()))
   })
 
   static bySubstation = scope((queryScope, substationId: number) => {
