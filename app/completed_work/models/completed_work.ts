@@ -99,4 +99,12 @@ export default class CompletedWork extends BaseModel {
 
     query.where('inControl', inControl)
   })
+
+  static withDetails = scope((queryScope: CompletedWorkQuery) => {
+    queryScope
+      .preload('substation', query => query.apply((scopes) => scopes.withClassifiersShort()))
+      .preload('work_producer', (query) => query.apply((scopes) => scopes.withShortInfo()))
+      .preload('author', (query) => query.apply((scopes) => scopes.withShortInfo()))
+      .preload('type_work', (query) => query.select('name'))
+  })
 }
