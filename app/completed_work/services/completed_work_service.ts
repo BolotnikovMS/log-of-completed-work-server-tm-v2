@@ -21,22 +21,14 @@ export default class CompletedWorkService {
     const typeWorkIds = normalizeToNumberArray(typeWork)
     const works = await CompletedWork.query()
       .apply((scopes) => {
+        scopes.withDetails()
         if (executor) scopes.byExecutor(executor)
         if (substation) scopes.bySubstation(substation)
         if (typeWorkIds) scopes.byTypeWorkIds(typeWorkIds)
         if (inControl) scopes.byControl(inControl)
       })
-      .if(dateStart && dateEnd, query =>
-        query.whereBetween('dateCompletion', [dateStart!, dateEnd!])
-      )
+      .if(dateStart && dateEnd, query => query.whereBetween('dateCompletion', [dateStart!, dateEnd!]))
       .if(sort && order, query => query.orderBy(sort, OrderByEnums[order]))
-      .preload('substation', query => {
-        query.preload('voltage_class')
-        query.preload('object_type')
-      })
-      .preload('work_producer')
-      .preload('author')
-      .preload('type_work')
       .paginate(page!, limit)
 
     return works
@@ -49,15 +41,10 @@ export default class CompletedWorkService {
   }
 
   static async findInfoById(id: number): Promise<CompletedWork> {
-    const completedWork = await CompletedWork.findOrFail(id)
-
-    await completedWork.load('substation', (query) => {
-      query.preload('voltage_class')
-      query.preload('object_type')
-    })
-    await completedWork.load('type_work')
-    await completedWork.load('work_producer')
-    await completedWork.load('author')
+    const completedWork = await CompletedWork.query()
+      .apply((scopes) => scopes.withDetails())
+      .where('id', id)
+      .firstOrFail()
 
     return completedWork
   }
