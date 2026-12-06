@@ -26,7 +26,7 @@ export default class ChannelsController {
 
   async getChannelInfo({ params, response }: HttpContext) {
     const channelParams = params as Params
-    const channel = new ChannelInfoDto(await ChannelService.findById(channelParams.id))
+    const channel = new ChannelInfoDto(await ChannelService.getInfo(channelParams.id))
 
     return response.status(200).json(channel)
   }
