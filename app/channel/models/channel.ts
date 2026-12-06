@@ -85,4 +85,13 @@ export default class Channel extends BaseModel {
 
     query.where('channelCategoryId', '=', channelCategoryId)
   })
+
+  static withDetails = scope((queryScope: ChannelQuery) => {
+    queryScope
+      .preload('substation', (query) => query.apply((s) => s.withClassifiersShort()))
+      .preload('channel_category', (query) => query.select('shortName'))
+      .preload('channel_type', (query) => query.select('name'))
+      .preload('channel_equipment', (query) => query.select('name'))
+      .preload('gsm_operator', (query) => query.select('name'))
+  })
 }
