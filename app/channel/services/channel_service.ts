@@ -7,19 +7,12 @@ export default class ChannelService {
     const { sort = 'substationId', order = 'asc', page, limit, substation, channelType, channelCategory } = filters
     const channels = await Channel.query()
       .apply((scopes) => {
+        scopes.withDetails()
         if (substation) scopes.bySubstation(substation)
         if (channelType) scopes.byChannelType(channelType)
         if (channelCategory) scopes.byChannelCategory(channelCategory)
       })
       .if(sort && order, (query) => query.orderBy(sort, order))
-      .preload('substation', (query) => {
-        query.preload('voltage_class')
-        query.preload('object_type')
-      })
-      .preload('channel_category')
-      .preload('channel_type')
-      .preload('channel_equipment')
-      .preload('gsm_operator')
       .paginate(page!, limit)
 
     return channels
@@ -28,14 +21,14 @@ export default class ChannelService {
   static async findById(id: number): Promise<Channel> {
     const channel = await Channel.findOrFail(id)
 
-    await channel.load('substation', query => {
-      query.preload('voltage_class')
-      query.preload('object_type')
-    })
-    await channel.load('channel_category')
-    await channel.load('channel_type')
-    await channel.load('channel_equipment')
-    await channel.load('gsm_operator')
+    return channel
+  }
+
+  static async getInfo(id: number): Promise<Channel> {
+    const channel = await Channel.query()
+      .apply((scopes) => scopes.withDetails())
+      .where('id', id)
+      .firstOrFail()
 
     return channel
   }
