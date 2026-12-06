@@ -8,7 +8,7 @@ export default class ChannelingEquipmentService {
       .withScopes((scopes) => {
         if (channelType) scopes.byChannelType(channelType)
       })
-      .preload('channel_type')
+      .preload('channel_type', (query) => query.select('name'))
       .paginate(page!, limit)
 
     return channelingEquipments
