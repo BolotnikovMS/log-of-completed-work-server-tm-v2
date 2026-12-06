@@ -87,4 +87,8 @@ export default class User extends compose(BaseModel, AuthFinder) {
       queryWhere.where('id', '!=', 1)
     })
   })
+
+  static withShortInfo = scope((queryScope: UserQuery) => {
+    queryScope.select('surname', 'name', 'patronymic')
+  })
 }
