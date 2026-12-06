@@ -44,24 +44,10 @@ export default class DefectService {
   }
 
   static async findInfoById(id: number): Promise<Defect> {
-    const defectInfo = await Defect.findOrFail(id)
-
-    await defectInfo.load('author', (query) => {
-      query.select('id', 'name', 'surname', 'patronymic')
-    })
-    await defectInfo.load('authorResolved', (query) => {
-      query.select('id', 'name', 'surname', 'patronymic')
-    })
-    await defectInfo.load('substation', (query) => {
-      query
-        .select('voltageClassesId', 'name', 'objectTypeId')
-        .preload('voltage_class', (query) => {
-          query.select('name')
-        })
-        .preload('object_type', (query) => {
-          query.select('shortName')
-        })
-    })
+    const defectInfo = await Defect.query()
+      .apply((scopes) => scopes.withDetails())
+      .where('id', id)
+      .firstOrFail()
 
     return defectInfo
   }
@@ -74,8 +60,7 @@ export default class DefectService {
 
   static async updateDefect(id: number, data: UpdateDefect): Promise<Defect> {
     const defect = await Defect.findOrFail(id)
-    const title = data.description?.slice(0, 30).trim()
-    const updDefect = await defect.merge({ ...data, title: title }).save()
+    const updDefect = await defect.merge(data).save()
 
     return updDefect
   }
