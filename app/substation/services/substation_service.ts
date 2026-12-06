@@ -11,9 +11,9 @@ export default class SubstationService {
     const districtValue = districtId || filters?.district
     const typeKpIds = normalizeToNumberArray(filters?.typeKp)
     const headControllerIds = normalizeToNumberArray(filters?.headController)
-
     const substations = await Substation.query()
       .apply((scopes) => {
+        scopes.withInfo()
         if (districtValue) scopes.byDistrict(districtValue)
         if (filters?.search) scopes.search(filters.search)
         if (filters?.objectType) scopes.byObjectType(filters.objectType)
@@ -31,16 +31,6 @@ export default class SubstationService {
         })
       })
       .if(filters?.sort && filters?.order, (query) => query.orderBy(filters?.sort!, filters?.order!))
-      .preload('voltage_class', query => query.select('id', 'name'))
-      .preload('district', query => query.select('id', 'name'))
-      .preload('object_type', query => query.select('id', 'shortName'))
-      .preload('channels', query => {
-        query
-          .select('id', 'channelCategoryId', 'channelTypeId', 'channelEquipmentId', 'gsmId', 'ipAddress')
-          .preload('channel_category', query => query.select('id', 'name'))
-          .preload('channel_type', query => query.select('id', 'name'))
-          .preload('gsm_operator', query => query.select('id', 'name'))
-      })
       .preload('telemechanics_device', query => {
         query
           .select('id', 'typeKpId', 'headControllerId', 'controllerFirmwareVersion', 'note')
@@ -63,25 +53,16 @@ export default class SubstationService {
   }
 
   static async getInfo(id: number): Promise<{ substation: Substation, numberCompletedWorks: number }> {
-    const substation = await Substation.findOrFail(id)
-
-    await substation.load('district', (query) => query.select('id', 'name'))
-    await substation.load('voltage_class', (query) => query.select('id', 'name'))
-    await substation.loadCount('works', (query) => query.count('*').as('numberCompletedWorks'))
-    await substation.load('channels', (query) => query
-      .preload('channel_category')
-      .preload('channel_type')
-      .preload('channel_equipment')
-      .preload('gsm_operator')
-      .orderBy('channel_category_id', 'asc')
-    )
-    await substation.load('object_type', (query) =>
-      query.select('id', 'shortName'))
-    await substation.load('telemechanics_device', (query) => {
-      query
-        .preload('type_kp', (query) => query.select('id', 'name'))
-        .preload('head_controller', (query) => query.select('id', 'name'))
-    })
+    const substation = await Substation.query()
+      .apply((scopes) => scopes.withInfo())
+      .preload('telemechanics_device', (query) => {
+        query
+          .preload('type_kp', (query) => query.select('name'))
+          .preload('head_controller', (query) => query.select('name'))
+      })
+      .withCount('works', (query) => query.count('*').as('numberCompletedWorks'))
+      .where('id', id)
+      .firstOrFail()
 
     return { substation, numberCompletedWorks: substation.$extras.numberCompletedWorks }
   }

@@ -43,9 +43,7 @@ export default class FilesServices {
         if (filters?.substationId) scopes.bySubstation(filters.substationId)
         if (filters?.typeFile) scopes.byTypeFile(filters.typeFile)
       })
-      .preload('author', query => {
-        query.select('id', 'surname', 'name', 'patronymic')
-      })
+      .preload('author', query => query.apply((scopes) => scopes.withShortInfo()))
       .paginate(filters?.page!, filters?.limit)
 
     return files
