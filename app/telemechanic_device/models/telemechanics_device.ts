@@ -2,9 +2,12 @@ import HeadController from '#head_controller/models/head_controller'
 import { replacementEscapeSymbols } from '#shared/helpers/index'
 import { Substation } from '#substation/index'
 import { TypeKp } from '#type_kp/index'
-import { BaseModel, belongsTo, column } from '@adonisjs/lucid/orm'
+import { BaseModel, belongsTo, column, scope } from '@adonisjs/lucid/orm'
+import type { ModelQueryBuilderContract } from '@adonisjs/lucid/types/model'
 import type { BelongsTo } from '@adonisjs/lucid/types/relations'
 import { DateTime } from 'luxon'
+
+type TelemechanicsDeviceQuery = ModelQueryBuilderContract<typeof TelemechanicsDevice>
 
 export default class TelemechanicsDevice extends BaseModel {
   @column({ isPrimary: true })
@@ -44,4 +47,11 @@ export default class TelemechanicsDevice extends BaseModel {
 
   @column.dateTime({ autoCreate: true, autoUpdate: true })
   declare updatedAt: DateTime
+
+  static withInfo = scope((queryScope: TelemechanicsDeviceQuery) => {
+    queryScope
+      .preload('substation', (query) => query.apply((s) => s.withClassifiersShort()))
+      .preload('head_controller')
+      .preload('type_kp')
+  })
 }
