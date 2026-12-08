@@ -5,14 +5,10 @@ import type { ModelPaginatorContract } from '@adonisjs/lucid/types/model'
 
 export class TelemechanicsDeviceService {
   static async findAll(filters: BaseQueryParams): Promise<ModelPaginatorContract<TelemechanicsDevice>> {
-    const { page, limit } = filters
+    const { page, limit, sort = 'substationId', order = 'asc' } = filters
     const telemechanicsDevices = await TelemechanicsDevice.query()
-      .preload('substation', (query) => {
-        query.preload('voltage_class')
-        query.preload('object_type')
-      })
-      .preload('type_kp')
-      .preload('head_controller')
+      .apply((scopes) => scopes.withInfo())
+      .orderBy(sort, order)
       .paginate(page!, limit)
 
     return telemechanicsDevices
@@ -25,18 +21,10 @@ export class TelemechanicsDeviceService {
   }
 
   static async findInfoById(id: number) {
-    const telemechanicsDevice = await TelemechanicsDevice
-      .query()
-      .where('id', '=', id)
+    const telemechanicsDevice = await TelemechanicsDevice.query()
+      .apply((scopes) => scopes.withInfo())
+      .where('id', id)
       .firstOrFail()
-
-    await telemechanicsDevice.load('substation', query => {
-      query.select('id', 'name', 'objectTypeId', 'voltageClassesId')
-      query.preload('object_type', query => query.select('id', 'shortName'))
-      query.preload('voltage_class', query => query.select('id', 'name'))
-    })
-    await telemechanicsDevice.load('type_kp', query => query.select('id', 'name'))
-    await telemechanicsDevice.load('head_controller', query => query.select('id', 'name'))
 
     return telemechanicsDevice
   }
