@@ -94,4 +94,14 @@ export default class Channel extends BaseModel {
       .preload('channel_equipment', (query) => query.select('name'))
       .preload('gsm_operator', (query) => query.select('name'))
   })
+
+  static withDetailsInSubstation = scope((queryScope: ChannelQuery) => {
+    queryScope
+      .select('id', 'channelCategoryId', 'channelTypeId', 'channelEquipmentId', 'gsmId', 'ipAddress')
+      .preload('channel_category')
+      .preload('channel_type', (query) => query.select('name'))
+      .preload('channel_equipment', (query) => query.select('name'))
+      .preload('gsm_operator', (query) => query.select('name'))
+      .orderBy('channel_category_id', 'asc')
+  })
 }

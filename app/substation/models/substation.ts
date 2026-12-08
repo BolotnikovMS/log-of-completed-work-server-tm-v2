@@ -132,14 +132,6 @@ export default class Substation extends BaseModel {
       .preload('voltage_class', (query) => query.select('name'))
       .preload('object_type', (query) => query.select('shortName'))
       .preload('district', (query) => query.select('name'))
-      .preload('channels', (query) => {
-        query
-          .select('id', 'channelCategoryId', 'channelTypeId', 'channelEquipmentId', 'gsmId', 'ipAddress')
-          .preload('channel_category')
-          .preload('channel_type', query => query.select('name'))
-          .preload('channel_equipment')
-          .preload('gsm_operator', query => query.select('name'))
-          .orderBy('channel_category_id', 'asc')
-      })
+      .preload('channels', (query) => query.apply((s) => s.withDetailsInSubstation()))
   })
 }
